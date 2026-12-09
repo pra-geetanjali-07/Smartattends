@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Notices | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <h1>Post Notices</h1>
+        <p>Share announcements with a specific class.</p>
+
+        <form action="/post-notices" method="POST">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Notice Title"
+                   required>
+
+            <textarea name="message"
+                      placeholder="Write your notice here"
+                      required></textarea>
+
+            <label>Select Class:</label>
+
+            <select name="joining_code" required>
+                <option value="">Choose Class</option>
+
+                {% for cls in classes %}
+                <option value="{{ cls.joining_code }}">
+                    {{ cls.class_name }} - {{ cls.subject }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="primary-btn">
+                Publish Notice
+            </button>
+
+        </form>
+
+        <a href="/teacher-dashboard">Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>

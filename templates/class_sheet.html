@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartAttend Excel Sheet</title>
+
+<link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jspreadsheet.css">
+<link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        #spreadsheet {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 8px 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #176b45;
+            color: white;
+        }
+
+        select {
+            padding: 10px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        /* Make all spreadsheet headings bold */
+#spreadsheet .jexcel > thead > tr > td,
+#spreadsheet .jexcel > thead > tr > th,
+#spreadsheet table.jexcel thead td {
+    font-weight: 900 !important;
+    color: #174d38 !important;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 SmartAttend Excel Sheet</h1>
+
+    <form action="/class-sheet" method="GET">
+        <label>Select Class:</label>
+
+        <select name="joining_code" required>
+            <option value="">Select Class</option>
+
+            {% for class in classes %}
+            <option value="{{ class['joining_code'] }}"
+                {% if selected_code == class['joining_code'] %}selected{% endif %}>
+                {{ class['class_name'] }} - {{ class['subject'] }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Open Sheet</button>
+    </form>
+
+    {% if selected_code %}
+
+    <h2>Class: {{ selected_code }}</h2>
+
+    <button onclick="saveSheet()">💾 Save Sheet</button>
+
+    <button onclick="addRow()">➕ Add Row</button>
+
+    <button onclick="addColumn()">➕ Add Column</button>
+    <button onclick="exportExcel()">📥 Download Excel</button>
+    <button onclick="document.getElementById('excelFile').click()">
+    📤 Import Excel
+</button>
+
+<input
+    type="file"
+    id="excelFile"
+    accept=".xlsx,.xls"
+    style="display:none"
+    onchange="importExcel(event)"
+>
+
+    <div
+    id="spreadsheet"
+    data-joining-code="{{ selected_code }}"
+    data-sheet-data='{{ sheet_data | tojson | forceescape }}'>
+</div>
+
+    <p id="message"></p>
+
+    {% endif %}
+
+    <br>
+    <a href="/teacher-dashboard">Back to Dashboard</a>
+
+</div>
+
+<script src="https://jsuites.net/v4/jsuites.js"></script>
+<script src="https://bossanova.uk/jspreadsheet/v4/jspreadsheet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+{% if selected_code %}
+<script>
+
+const spreadsheetElement = document.getElementById("spreadsheet");
+
+const joiningCode = spreadsheetElement.dataset.joiningCode;
+
+let savedData = JSON.parse(
+    spreadsheetElement.dataset.sheetData || "[]"
+);
+console.log("SAVED DATA:", savedData);
+console.log("FIRST ROW:", savedData[0]);
+let headers = Array.isArray(savedData[0])
+    ? savedData[0]
+    : String(savedData[0] || "").split(",");
+
+let rows = savedData.slice(1).map(row => {
+    return Array.isArray(row) ? row : String(row).split(",");
+});
+
+const columns = headers.map((header, index) => ({
+    type: 'text',
+    title: String(header),
+    width: index < 2 ? 150 : 130
+}));
+
+const spreadsheet = jspreadsheet(
+    document.getElementById('spreadsheet'),
+    {
+        data: rows,
+        columns: columns,
+        tableOverflow: true,
+        tableWidth: '100%',
+        tableHeight: '500px',
+        minDimensions: [headers.length, 1],
+        allowInsertRow: true,
+        allowManualInsertRow: true,
+        allowInsertColumn: true,
+        allowManualInsertColumn: true,
+        allowDeleteRow: true,
+        allowDeleteColumn: true,
+        allowRenameColumn: true,
+        columnSorting: true,
+        columnResize: true,
+        rowResize: true,
+        columnDrag: true,
+        rowDrag: true
+        
+        
+    }
+);
+
+function addRow() {
+    spreadsheet.insertRow();
+}
+
+function addColumn() {
+    spreadsheet.insertColumn();
+}
+function exportExcel() {
+    const headers = Array.from(
+        document.querySelectorAll("#spreadsheet thead tr td")
+    )
+    .slice(1)
+    .map(cell => cell.textContent.trim());
+
+    const rows = spreadsheet.getData();
+
+    const worksheet = XLSX.utils.aoa_to_sheet([
+        headers,
+        ...rows
+    ]);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Attendance"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        "SmartAttend_" + joiningCode + ".xlsx"
+    );
+}
+function importExcel(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+
+        const workbook = XLSX.read(data, {
+            type: "array"
+        });
+
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        const excelData = XLSX.utils.sheet_to_json(
+            worksheet,
+            { header: 1 }
+        );
+
+        if (!excelData.length) {
+            alert("Excel file is empty!");
+            return;
+        }
+
+        const headers = excelData[0];
+        const rows = excelData.slice(1);
+
+        spreadsheet.setData(rows);
+
+        alert("Excel data imported successfully!");
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+async function saveSheet() {
+
+    const currentHeaders = Array.from(
+        document.querySelectorAll("#spreadsheet thead tr td")
+    )
+    .slice(1)
+    .map(cell => cell.textContent.trim());
+
+    const currentRows = spreadsheet.getData();
+
+    const completeData = [
+        currentHeaders,
+        ...currentRows
+    ];
+
+    document.getElementById("message").innerText = "Saving...";
+
+    try {
+        const response = await fetch("/save-class-sheet", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                joining_code: joiningCode,
+                sheet_data: completeData
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Save failed");
+        }
+
+        document.getElementById("message").innerText =
+            "Sheet saved successfully!";
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("message").innerText =
+            "Unable to save sheet. Please try again.";
+    }
+}
+
+</script>
+{% endif %}
+
+</body>
+</html>

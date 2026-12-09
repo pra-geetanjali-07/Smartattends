@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Attendance | SmartAttend</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        button, select, input {
+            padding: 9px;
+            margin: 5px;
+        }
+
+        button {
+            background: #176b45;
+            color: white;
+            border: 0;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 9px;
+            text-align: center;
+        }
+
+        th {
+            background: #e5eee9;
+            font-weight: bold;
+        }
+
+        .Present {
+            color: green;
+            border: 2px solid green;
+        }
+
+        .Absent {
+            color: red;
+            border: 2px solid red;
+        }
+
+        #message {
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📅 Monthly Attendance</h1>
+
+    <form method="GET" action="/view-attendance">
+
+        <select name="joining_code" required>
+            <option value="">Select Class</option>
+
+            {% for class in classes %}
+            <option value="{{ class['joining_code'] }}"
+                {% if joining_code == class['joining_code'] %}selected{% endif %}>
+                {{ class['class_name'] }} - {{ class['subject'] }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <input type="month" name="month" value="{{ month }}" required>
+
+        <button type="submit">View Attendance</button>
+
+    </form>
+
+    {% if joining_code %}
+
+    <h2>Class: {{ joining_code }}</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Student Name</th>
+
+                    {% for day in days %}
+                    <th>{{ day }}</th>
+                    {% endfor %}
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                <tr>
+
+                    <td>{{ student['roll_number'] }}</td>
+                    <td>{{ student['name'] }}</td>
+
+                    {% for day in days %}
+
+                    {% set status = attendance_data.get((student['id'], day), '') %}
+
+                    <td>
+
+                        <select
+                            class="{{ status }}"
+                            data-student-id="{{ student['id'] }}"
+                            data-joining-code="{{ joining_code }}"
+                            data-attendance-date="{{ month }}-{{ '%02d'|format(day) }}"
+                            onchange="updateAttendance(this)">
+
+                            <option value=""
+                                {% if not status %}selected{% endif %}>-</option>
+
+                            <option value="Present"
+                                {% if status == 'Present' %}selected{% endif %}>P</option>
+
+                            <option value="Absent"
+                                {% if status == 'Absent' %}selected{% endif %}>A</option>
+
+                        </select>
+
+                    </td>
+
+                    {% endfor %}
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="{{ days|length + 2 }}">
+                        No students found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+    <p id="message"></p>
+
+    <a href="/teacher-dashboard">Back to Dashboard</a>
+
+</div>
+
+<script>
+
+async function updateAttendance(element) {
+
+    const studentId = element.dataset.studentId;
+    const joiningCode = element.dataset.joiningCode;
+    const attendanceDate = element.dataset.attendanceDate;
+    const status = element.value;
+
+    if (!status) return;
+
+    const message = document.getElementById("message");
+
+    message.innerText = "Saving...";
+
+    try {
+
+        const response = await fetch("/update-attendance", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                student_id: studentId,
+                joining_code: joiningCode,
+                attendance_date: attendanceDate,
+                status: status
+
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Save failed");
+        }
+
+        element.className = status;
+
+        message.innerText = "Attendance updated successfully!";
+
+    } catch (error) {
+
+        message.innerText = "Unable to update attendance. Please try again.";
+
+        console.error(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

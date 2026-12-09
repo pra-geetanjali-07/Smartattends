@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Assignment | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="assignment-body">
+
+    <div class="assignment-container">
+        <h1>Post New Assignment</h1>
+        <p>Share an assignment with your class</p>
+
+        <form method="POST" class="assignment-form">
+
+            <label>Assignment Title</label>
+            <input type="text" name="title"
+                   placeholder="Enter assignment title" required>
+
+            <label>Assignment Description</label>
+            <textarea name="description"
+                      placeholder="Enter assignment details"
+                      rows="5" required></textarea>
+
+            <label>Due Date</label>
+            <input type="date" name="due_date" required>
+
+            <label>Class Joining Code</label>
+            <input type="text" name="joining_code"
+                   placeholder="Enter joining code" required>
+
+            <button type="submit" class="primary-btn">
+                Post Assignment
+            </button>
+        </form>
+
+        <a href="/teacher-dashboard">Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

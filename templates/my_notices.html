@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Notices | SmartAttend</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .notices-container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .notices-container h1 {
+            text-align: center;
+            color: #245b91;
+        }
+
+        .notices-container > p {
+            text-align: center;
+            color: #666;
+        }
+
+        .notice-card {
+            background: #f7faff;
+            border-left: 5px solid #2585b5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .notice-card h2 {
+            color: #245b91;
+            margin-top: 0;
+        }
+
+        .notice-date {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .notice-message {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="notices-container">
+
+        <h1>My Notices</h1>
+        <p>Latest announcements from your teacher.</p>
+
+        {% for notice in notices %}
+
+        <div class="notice-card">
+
+            <h2>{{ notice.title }}</h2>
+
+            <p class="notice-date">
+                Posted On:
+                {% if notice.created_at %}
+                    {{ notice.created_at }}
+                {% else %}
+                    Date not available
+                {% endif %}
+            </p>
+
+            <div class="notice-message">
+                {{ notice.message }}
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p>No notices available yet.</p>
+
+        {% endfor %}
+
+        <a href="/student-dashboard" class="dashboard-link">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

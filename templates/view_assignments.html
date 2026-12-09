@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Assignments | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .assignment-card {
+            background: #f7faff;
+            border-left: 5px solid #245b91;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .assignment-card h2 {
+            color: #245b91;
+            margin-top: 0;
+        }
+
+        .assignment-card p {
+            line-height: 1.6;
+        }
+
+        .assignment-date {
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body class="assignment-body">
+
+    <div class="assignment-container">
+
+        <h1>My Assignments</h1>
+        <p>Assignments shared by your teacher</p>
+
+        <div class="assignment-list">
+
+            {% for assignment in assignments %}
+
+            <div class="assignment-card">
+
+                <h2>{{ assignment.title }}</h2>
+
+                <p>{{ assignment.description }}</p>
+
+                <p class="assignment-date">
+                    <strong>Posted On:</strong>
+                    {{ assignment.created_at or "Date not available" }}
+                </p>
+
+                <p class="assignment-date">
+                    <strong>Due Date:</strong>
+                    {{ assignment.due_date }}
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <p>No assignments posted yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <a href="/student-dashboard">Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>

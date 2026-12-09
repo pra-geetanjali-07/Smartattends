@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container dashboard">
+
+        <h1>Student Dashboard</h1>
+        <p>Welcome to SmartAttend!</p>
+
+        <div class="dashboard-options">
+
+            <a href="/my-attendance" class="primary-btn">
+                View My Attendance
+            </a>
+
+            <a href="/my-notices" class="primary-btn">
+                View Notices
+            </a>
+
+            <a href="/view-assignments" class="primary-btn">
+                View Assignments
+            </a>
+
+        </div>
+
+        <a href="/student-logout">Logout</a>
+
+    </div>
+
+</body>
+</html>

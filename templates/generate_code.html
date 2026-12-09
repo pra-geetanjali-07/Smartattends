@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Generate Joining Code | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>Generate Joining Code</h1>
+        <p>Select a class to generate its joining code.</p>
+
+        <form action="/generate-code" method="POST">
+
+            <input type="text" name="class_name"
+                   placeholder="Enter Class Name" required>
+
+            <button type="submit" class="primary-btn">
+                Generate Code
+            </button>
+
+        </form>
+
+        <a href="/teacher-dashboard">Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

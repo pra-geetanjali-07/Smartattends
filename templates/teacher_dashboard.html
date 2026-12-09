@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container dashboard">
+
+        <h1>Teacher Dashboard</h1>
+        <p>Welcome to SmartAttend!</p>
+
+        <div class="dashboard-options">
+
+            <a href="/create-class" class="primary-btn">Create Class</a>
+
+            <a href="/generate-code" class="primary-btn">Generate Joining Code</a>
+
+            <a href="/view-students" class="primary-btn">View Students</a>
+
+            <a href="/take-attendance" class="primary-btn">Take Attendance</a>
+
+            <a href="/view-attendance" class="primary-btn">📅 Monthly Attendance Register</a>
+
+            <a href="/class-sheet" class="primary-btn">📊 Excel Attendance Sheet</a>
+
+            <a href="/post-notices" class="primary-btn">Post Notices</a>
+
+            <a href="/post-assignment" class="primary-btn">Post Assignment</a>
+
+        </div>
+
+        <a href="/login">Logout</a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Class | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>Create Class</h1>
+        <p>Enter your class details</p>
+
+        <form action="/create-class" method="POST">
+
+            <input type="text" name="class_name"
+                   placeholder="Enter Class Name" required>
+
+            <input type="text" name="subject"
+                   placeholder="Enter Subject" required>
+
+            <button type="submit" class="primary-btn">
+                Create Class
+            </button>
+
+        </form>
+
+        <a href="/teacher-dashboard">Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

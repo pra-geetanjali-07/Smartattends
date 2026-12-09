@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Take Attendance | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>Take Attendance</h1>
+        <p>Mark student attendance</p>
+
+        <form action="/take-attendance" method="POST">
+
+            <input type="text" name="joining_code"
+                   placeholder="Enter Class Joining Code" required>
+
+            <input type="date" name="attendance_date" required>
+
+            <button type="submit" class="primary-btn">
+                Load Students
+            </button>
+
+        </form>
+{% if students is defined %}
+
+    <h2>Student List</h2>
+
+    <form action="/save-attendance" method="POST">
+
+        <input type="hidden" name="joining_code"
+               value="{{ joining_code }}">
+
+        <input type="hidden" name="attendance_date"
+               value="{{ attendance_date }}">
+
+        {% for student in students %}
+
+            <div class="student-row">
+                <p>{{ student.name }} - {{ student.roll_number }}</p>
+            <select name="status_{{ student.id }}"
+                  onchange="updateAttendance(this, '{{ student.id }}', '{{ joining_code }}', '{{ attendance_date }}')">
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+            </select>
+            </div>
+
+        {% else %}
+            <p>No students registered in this class.</p>
+        {% endfor %}
+
+        {% if students %}
+            <button type="submit" class="primary-btn">
+                Save Attendance
+            </button>
+        {% endif %}
+
+    </form>
+
+{% endif %}
+        <a href="/teacher-dashboard">Back to Dashboard</a>
+    </div>
+<script>
+function updateAttendance(select, studentId, joiningCode, attendanceDate) {
+    fetch("/update-attendance", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            student_id: studentId,
+            joining_code: joiningCode,
+            attendance_date: attendanceDate,
+            status: select.value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            select.style.border = "2px solid green";
+        } else {
+            select.style.border = "2px solid red";
+            alert(data.message || "Attendance save nahi hui!");
+        }
+    })
+    .catch(error => {
+        select.style.border = "2px solid red";
+        alert("Server error! Attendance save nahi hui.");
+    });
+}
+</script>
+</body>
+</html>

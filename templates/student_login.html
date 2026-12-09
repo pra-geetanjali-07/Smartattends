@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Login | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <h1>Student Login</h1>
+        <p>Welcome, Student!</p>
+        <form action="/student-login" method="POST">
+
+    <input type="text" name="joining_code"
+           placeholder="Enter Class Joining Code" required>
+
+    <input type="text" name="roll_number"
+           placeholder="Enter Roll Number" required>
+
+    <input type="password" name="password"
+           placeholder="Enter Password" required>
+
+    <button type="submit" class="primary-btn">
+        Login
+    </button>
+
+</form>
+       <p>New student? <a href="/student-register">Create Account</a></p>
+        <a href="/login">Back to Login Options</a>
+    </div>
+</body>
+</html>
